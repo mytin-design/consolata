@@ -11,6 +11,9 @@
 # production
 /build
 
+# large media (do not commit big raw videos); use Git LFS if needed
+/src/videos/
+
 # misc
 .DS_Store
 .env.local

@@ -1,0 +1,28 @@
+.slider-container {
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+  height: 4rem;
+}
+
+.slider-track {
+  display: flex;
+  width: max-content;
+}
+
+.slider-track.animate {
+  animation: scroll-left 30s linear infinite;
+}
+
+.slider-track.animate:hover {
+  animation-play-state: paused;
+}
+
+@keyframes scroll-left {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
