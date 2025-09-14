@@ -233,6 +233,7 @@ const ApplicationModal = ({ isOpen, onClose }) => {
 
 const AdmissionsPage = () => {
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
+  const publicUrl = process.env.PUBLIC_URL || '';
 
   const openApplyModal = (e) => {
     e.preventDefault(); // Prevent default link behavior
@@ -306,7 +307,7 @@ const AdmissionsPage = () => {
               <div className="bg-white rounded-md shadow-sm p-5 border border-gray-200">
                 <h2 className="text-2xl font-bold text-blue-900 mb-4 border-b border-gray-300 pb-2">Fee Structure - Primary Section</h2>
                 <div className="flex flex-col md:flex-row md:items-center justify-between space-y-4 md:space-y-0 md:space-x-4">
-                  <a href="/downloads/docs/FeeStructureForPry.pdf" download="Fee Structure Pry" className="flex-grow text-center md:text-left bg-cyan-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-cyan-700 transition-colors duration-300 shadow-md">
+                  <a href={`${publicUrl}/downloads/docs/FeeStructureForPry.pdf`} download="Fee Structure Pry" className="flex-grow text-center md:text-left bg-cyan-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-cyan-700 transition-colors duration-300 shadow-md">
                     Download Fee Structure - Primary
                   </a>
                   <a href="tel:0799009363" className="flex-grow text-center md:text-right bg-blue-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-700 transition-colors duration-300 shadow-md">
@@ -318,7 +319,7 @@ const AdmissionsPage = () => {
               <div className="bg-white rounded-md shadow-sm p-5 border border-gray-200">
                 <h2 className="text-2xl font-bold text-blue-900 mb-4 border-b border-gray-300 pb-2">Fee Structure - JS Section</h2>
                 <div className="flex flex-col md:flex-row md:items-center justify-between space-y-4 md:space-y-0 md:space-x-4">
-                  <a href="/downloads/docs/FeeStructureForJs.pdf" download="Fee Structure Js" className="flex-grow text-center md:text-left bg-cyan-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-cyan-700 transition-colors duration-300 shadow-md">
+                  <a href={`${publicUrl}/downloads/docs/FeeStructureForJs.pdf`} download="Fee Structure Js" className="flex-grow text-center md:text-left bg-cyan-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-cyan-700 transition-colors duration-300 shadow-md">
                     Download Fee Structure - JS
                   </a>
                   <a href="tel:0799009363" className="flex-grow text-center md:text-right bg-blue-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-700 transition-colors duration-300 shadow-md">

@@ -21,6 +21,9 @@ import CpsJsPage from './CpsJsPage';
 import DepartmentsPage from './DepartmentsPage';  
 import CpsIctCenterPage from './CpsIctCenterPage';
 import PrivacyPolicy from './PrivacyPolicy';
+import AdminLogin from './admin/AdminLogin';
+import AdminDashboard from './admin/AdminDashboard';
+import RequireAuth from './admin/RequireAuth';
 
 
 const HomePage = () => (
@@ -54,6 +57,8 @@ function App() {
           <Route path="/events" element={<EventsPage />} />
           <Route path="/cpsCareers" element={<CpsCareersPage />} />
           <Route path="/privacyPolicy" element={<PrivacyPolicy />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin" element={<RequireAuth><AdminDashboard /></RequireAuth>} />
         </Routes>
       </main>
       <Footer />

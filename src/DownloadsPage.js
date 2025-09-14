@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { supabase } from './lib/supabaseClient';
 
 // Icons from Lucide React (simulated for direct HTML output)
 // In a real React app, you would import them like:
@@ -60,7 +61,7 @@ const getDaysRemaining = (expiryDate) => {
   return diffDays > 0 ? diffDays : 0;
 };
 
-// Mock data for downloads
+// Built-in fallback data for downloads (used when Supabase isn't configured or reachable)
 const initialDownloads = [
   {
     id: 'marks-1',
@@ -84,7 +85,7 @@ const initialDownloads = [
   {
     id: 'past-papers-2',
     title: 'KJSEA Integrated Science Paper 2',
-    url: './downloads/exams/GRADE 7 KIS MIDTERM 1 EXAM.pdf',
+    url: '/downloads/exams/GRADE 7 KIS MIDTERM 1 EXAM.pdf',
     category: 'Past Papers',
     groupTitle: '📊 Past Papers',
     uploadedDate: '2024-06-20',
@@ -154,6 +155,29 @@ const initialDownloads = [
     expiresOn: '2028-12-31', // Long-term document
   },
 ];
+
+// Resolve asset URLs from the public folder so they work in production and when the app
+// is served from a subpath (e.g., GitHub Pages). External URLs are returned unchanged.
+const resolveAssetUrl = (url) => {
+  if (!url) return url;
+  if (/^https?:\/\//i.test(url)) return url; // external link
+  // normalize leading './' to '/'
+  const normalized = url.replace(/^\.\//, '/');
+  const resolved = `${process.env.PUBLIC_URL || ''}${normalized}`;
+  return encodeURI(resolved);
+};
+
+// Extract a safe filename (with extension) from a URL for the download attribute
+const getFileNameFromUrl = (url) => {
+  try {
+    const u = new URL(url, window.location.origin);
+    const base = u.pathname.split('/').pop();
+    return decodeURIComponent(base || 'download');
+  } catch (e) {
+    const base = (url || '').split('?')[0].split('/').pop();
+    return decodeURIComponent(base || 'download');
+  }
+};
 
 // Helper function to format date
 const formatDate = (dateString) => {
@@ -228,12 +252,51 @@ const DownloadsPage = () => {
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [selectedDownload, setSelectedDownload] = useState(null);
   const [message, setMessage] = useState('');
+  const [downloads, setDownloads] = useState(initialDownloads);
+  const [loading, setLoading] = useState(true);
 
-  // Get unique categories for the filter buttons
-  const categories = ['All', ...new Set(initialDownloads.map(d => d.category))];
+  // Load downloads from Supabase if configured
+  useEffect(() => {
+    let ignore = false;
+    const load = async () => {
+      try {
+        if (!process.env.REACT_APP_SUPABASE_URL || !process.env.REACT_APP_SUPABASE_ANON_KEY) {
+          setLoading(false);
+          return; // keep fallback
+        }
+        const { data, error } = await supabase
+          .from('downloads')
+          .select('*')
+          .eq('is_active', true)
+          .order('uploaded_date', { ascending: false })
+          .limit(100);
+        if (error) throw error;
+        const mapped = (data || []).map((d) => ({
+          id: d.id,
+          title: d.title,
+          url: d.url,
+          category: d.category,
+          groupTitle: d.group_title || d.category,
+          groupSubtitle: d.group_subtitle || undefined,
+          uploadedDate: d.uploaded_date || null,
+          expiresOn: d.expires_on || null,
+        }));
+        if (!ignore && mapped.length) setDownloads(mapped);
+      } catch (e) {
+        // keep fallback on errors
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    };
+    load();
+    return () => { ignore = true; };
+  }, []);
+
+  // Get unique categories for the filter buttons from current dataset
+  const categories = ['All', ...new Set(downloads.map(d => d.category))];
 
   // Filter downloads based on search term and active category
-  const filteredDownloads = initialDownloads.filter(download => {
+  const filteredDownloads = downloads.filter(download => {
     const matchesSearch = download.title.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = activeCategory === 'All' || download.category === activeCategory;
     return matchesSearch && matchesCategory;
@@ -258,14 +321,19 @@ const DownloadsPage = () => {
 
   const confirmDownload = () => {
     if (selectedDownload) {
-      // Simulate download. In a real application, you might initiate a fetch or direct download
-      // For demonstration, we'll create a temporary anchor tag and click it.
-      const link = document.createElement('a');
-      link.href = selectedDownload.url;
-      link.setAttribute('download', selectedDownload.title); // Suggests filename for download
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const url = resolveAssetUrl(selectedDownload.url);
+      // Use anchor with download when supported; otherwise fall back to opening in a new tab
+      const supportsDownload = 'download' in HTMLAnchorElement.prototype;
+      if (supportsDownload) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', getFileNameFromUrl(url)); // Preserve file extension
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else {
+        window.open(url, '_blank');
+      }
 
       setMessage(`"${selectedDownload.title}" download initiated successfully!`);
       setShowConfirmationModal(false);
@@ -323,6 +391,9 @@ const DownloadsPage = () => {
           )}
 
           <div className="downloads space-y-8">
+            {loading && (
+              <div className="text-center text-gray-500 py-10 text-lg">Loading downloads…</div>
+            )}
             {Object.keys(filteredDownloads).length === 0 ? (
               <div className="text-center text-gray-500 py-10 text-lg">
                 No downloads found matching your criteria.

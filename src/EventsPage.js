@@ -1,14 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import chess1Img from './images/chess-1.JPG';
-import programmingMotivationMp4 from './videos/Computer Programming Motivation.mp4';
 import scouts001Img from './images/scouts001.jpg';
 import dancersImg from './images/dancers.jpg';
-import swimmingMov from './videos/swimming.MOV';
 import karate1Img from './images/karate-1.JPG';
 import karate11Img from './images/karate11.jpg';
-import clubsMov from './videos/clubs.MOV';
 import lab001Img from './images/lab001.jpg';
-import grade4scienceMov from './videos/grade4science.MOV';
+import mentorship4Mov from './images/mentorship4.MOV';
 import parade001Img from './images/parade001.jpg';
 import karateImg from './images/karate.jpg';
 import lab3Img from './images/lab-3.JPG';
@@ -28,34 +25,34 @@ import contest from './images/exam-2.JPG';
 
   const mediaItems = [
     { src: chess1Img, type: 'image' },
-    { src: programmingMotivationMp4, type: 'video' },
+    { src: mentorship4Mov, type: 'video' },
     { src: scouts001Img, type: 'image' },
     { src: dancersImg, type: 'image' },
-    { src: swimmingMov, type: 'video' },
+    { src: mentorship4Mov, type: 'video' },
     { src: karate1Img, type: 'image' },
     { src: karate11Img, type: 'image' },
-    { src: clubsMov, type: 'video' },
+    { src: mentorship4Mov, type: 'video' },
     { src: lab001Img, type: 'image' },
     { src: scouts001Img, type: 'image' },
-    { src: grade4scienceMov, type: 'video' },
+    { src: mentorship4Mov, type: 'video' },
     { src: parade001Img, type: 'image' },
     { src: dancersImg, type: 'image' },
-    { src: programmingMotivationMp4, type: 'video' },
+    { src: mentorship4Mov, type: 'video' },
     { src: karateImg, type: 'image' },
     { src: lab3Img, type: 'image' },
-    { src: programmingMotivationMp4, type: 'video' },
+    { src: mentorship4Mov, type: 'video' },
     { src: consofun2Img, type: 'image' },
     { src: lab001Img, type: 'image' },
-    { src: programmingMotivationMp4, type: 'video' },
+    { src: mentorship4Mov, type: 'video' },
     { src: lab2Img, type: 'image' },
     { src: lab3bImg, type: 'image' },
-    { src: programmingMotivationMp4, type: 'video' },
+    { src: mentorship4Mov, type: 'video' },
     { src: mentorship2Img, type: 'image' },
     { src: mentorship1Img, type: 'image' },
-    { src: programmingMotivationMp4, type: 'video' },
+    { src: mentorship4Mov, type: 'video' },
     { src: parade3Img, type: 'image' },
     { src: parade1Img, type: 'image' },
-    { src: programmingMotivationMp4, type: 'video' },
+    { src: mentorship4Mov, type: 'video' },
     { src: parade001Img, type: 'image' },
   ];
 
@@ -519,8 +516,7 @@ import contest from './images/exam-2.JPG';
               {item.type === 'image' ? (
                 <img src={item.src} alt={`Gallery Photo ${index + 1}`} className="dynamic-gallery-media w-full h-48 object-cover" />
               ) : (
-                <video className="dynamic-gallery-media w-full h-48 object-cover" controls muted>
-                  <source src={item.src} type="video/mp4" />
+                <video className="dynamic-gallery-media w-full h-48 object-cover" controls muted src={item.src}>
                   Your browser does not support the video tag.
                 </video>
               )}
